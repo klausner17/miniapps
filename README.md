@@ -6,7 +6,7 @@ servidos juntos por um nginx em `klausner.site/app/miniapps/`.
 ```
 apps/
 ├── index.html          # lista dos apps
-└── audio-reverso/      # grava/envia um audio e toca ao contrario
+└── audio-reverso/      # jogo: imitar uma frase ouvida ao contrario
 ```
 
 ## App novo

@@ -4,97 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Áudio ao contrário</title>
-<meta name="claude:search" content="Ferramenta para gravar um áudio pelo microfone ou enviar um arquivo de som e ouvi-lo tocado de trás para frente. Mostra a onda original e a invertida, toca as duas e baixa o resultado em WAV. Parece uma mesa de gravação escura com ondas grandes em rosa e ciano; também chamado de reverse audio, gravador reverso ou fita ao contrário.">
+<meta name="claude:search" content="Jogo de voz para duas pessoas: uma grava uma frase em segredo, o site toca ao contrário, e a outra tenta imitar o som invertido. A imitação é invertida de novo e deve soar como a frase original; no fim o jogo revela as duas e dá uma nota de parecença. Visual neobrutalista: fundo amarelo, cartões brancos com bordas pretas grossas, sombras duras e botões rosa, ciano e verde-limão; também chamado de desafio da fala ao contrário ou reverse singing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#2b0a14;--bg2:#3d1020;--ink:#fde9ee;--dim:#d9a9b6;--rose:#ff5c8a;--cy:#3de0d0;--line:#5a1d30}
+:root{color-scheme:light;--bg:#ffe14d;--ink:#111;--card:#fff;--pink:#ff6bcb;--cy:#4dd9ff;--lime:#a3ff5c;--sh:5px 5px 0 #111;--b:3px solid #111}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1100px;margin:0 auto}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 8px}
-h1 span{display:inline-block;transform:scaleX(-1)}
-p.lead{color:var(--dim);margin:0 0 24px;max-width:60ch}
-.deck{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 20px 50px #0007}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.back{display:inline-block;font-weight:700;color:var(--ink);margin-bottom:14px}
+h1{font:900 clamp(38px,7vw,64px)/1 Archivo,system-ui,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+h1 span{display:inline-block;transform:scaleX(-1);background:var(--pink);border:var(--b);box-shadow:var(--sh);padding:0 .15em;margin-left:.1em}
+h2{font:900 clamp(24px,4vw,32px)/1.1 Archivo,system-ui,sans-serif;margin:0 0 6px}
+p{margin:0 0 16px}
+.lead{font-size:18px;max-width:62ch}
+.steps{display:flex;gap:12px;margin:24px 0;padding:0;list-style:none;flex-wrap:wrap}
+.steps li{flex:1 1 150px;padding:10px 14px;background:var(--card);border:var(--b);font-weight:700}
+.steps li.on{background:var(--pink);box-shadow:var(--sh)}
+.steps li.done{background:var(--lime)}
+.deck{background:var(--card);border:var(--b);box-shadow:8px 8px 0 #111;padding:clamp(16px,3vw,28px)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-button,.file{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:10px}
-button:focus-visible,.file:focus-within{outline:3px solid var(--cy);outline-offset:2px}
-button:disabled{opacity:.4;cursor:default}
-#rec{background:var(--rose);border-color:var(--rose);color:#2b0a14;font-weight:800}
-#rec.on{background:#fff;border-color:#fff}
-#rec i{width:14px;height:14px;border-radius:50%;background:#2b0a14;display:inline-block}
-#rec.on i{border-radius:3px;background:var(--rose)}
+button,.file{font:700 16px "Space Grotesk",sans-serif;min-height:48px;padding:0 18px;border:var(--b);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:10px;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled),.file:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #111}
+button:active:not(:disabled){transform:translate(5px,5px);box-shadow:0 0 0 #111}
+button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid #111;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.rec{background:var(--pink)}
+.rec.on{background:#111;color:#fff}
+.rec i{width:14px;height:14px;border-radius:50%;background:#111;display:inline-block}
+.rec.on i{border-radius:2px;background:var(--pink)}
+.go{background:var(--lime)}
+.p1{background:#ffd1ee}.p2{background:#c9f3ff}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
-#time{font-variant-numeric:tabular-nums;color:var(--dim);margin-left:auto}
-.track{margin-top:22px}
-.lbl{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.t{font:700 18px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;background:var(--bg);border:var(--b);padding:4px 10px}
+.track{margin-top:20px}
+.lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .lbl b{font-size:18px}
-.lbl small{color:var(--dim);font-size:14px}
-canvas{display:block;width:100%;height:clamp(90px,16vw,150px);border-radius:12px;background:#1d0610}
-#cvR{height:clamp(130px,24vw,220px)}
-.play{border-color:var(--rose)}
-.play.cy{border-color:var(--cy)}
-#msg{min-height:1.5em;color:var(--cy);margin:14px 0 0}
-#drop{border:2px dashed transparent;border-radius:24px;transition:border-color .2s}
-#drop.over{border-color:var(--cy)}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin:0;padding:0;list-style:none}
-.how li{border-top:2px solid var(--line);padding-top:12px;color:var(--dim)}
-.how b{display:block;color:var(--ink);font-size:18px}
-.note{color:var(--dim);font-size:14px;margin-top:20px}
+.lbl small{font-size:14px;font-weight:600}
+canvas{display:block;width:100%;height:clamp(80px,14vw,130px);border:var(--b);background:#ffd1ee}
+canvas.big{height:clamp(120px,22vw,200px)}
+canvas.c2{background:#c9f3ff}
+.hidden{display:none!important}
+label.f{display:block;font-weight:700;margin:20px 0 6px}
+input[type=text]{width:100%;font:16px "Space Grotesk",sans-serif;min-height:48px;padding:0 14px;border:var(--b);background:#fff;color:var(--ink);box-shadow:inset 3px 3px 0 #0001}
+.msg{min-height:1.5em;font-weight:700;margin:14px 0 0}
+.score{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:10px 0 6px}
+.score strong{font:900 clamp(56px,12vw,96px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;background:var(--cy);border:var(--b);box-shadow:var(--sh);padding:4px 18px;min-width:2.2em;text-align:center}
+.meter{height:22px;border:var(--b);background:#fff}
+.meter i{display:block;height:100%;background:var(--pink);border-right:3px solid #111;width:0;transition:width .8s}
+.verdict{margin:10px 0 0;font-weight:700}
+.guess{font-size:20px;font-weight:700;margin:6px 0 0}
+.howband{background:var(--cy);border-top:var(--b)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin:0;padding:0;list-style:none}
+.how li{background:#fff;border:var(--b);box-shadow:var(--sh);padding:16px}
+.how b{display:block;font:900 20px Archivo,sans-serif;margin-bottom:4px}
+.note{font-size:14px;margin-top:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main class="band" id="drop">
+<main class="band">
  <div class="wrap">
+  <a class="back" href="../">← Mini apps</a>
   <h1>Áudio ao <span>contrário</span></h1>
-  <p class="lead">Grave sua voz ou envie um arquivo de som. O site vira o áudio de trás para frente na hora: ouça, compare com o original e baixe.</p>
+  <p class="lead">Um grava uma frase em segredo. O outro só ouve a frase de trás para frente, imita o som do jeito que der e o jogo inverte a imitação. Se ficou bom, a frase original aparece.</p>
 
-  <div class="deck">
+  <ol class="steps" id="steps">
+   <li>1. Gravar o segredo</li>
+   <li>2. Imitar ao contrário</li>
+   <li>3. Revelar</li>
+  </ol>
+
+  <section class="deck" id="s1">
+   <h2>Grave a frase secreta</h2>
+   <p>Fale algo curto: de 2 a 4 segundos funciona melhor. Não deixe a outra pessoa ouvir!</p>
    <div class="row">
-    <button id="rec" type="button"><i></i><span>Gravar</span></button>
-    <label class="file">Enviar arquivo<input id="up" type="file" accept="audio/*,video/*"></label>
-    <span id="time">0:00</span>
+    <button class="rec" id="rec1" type="button"><i></i><span>Gravar</span></button>
+    <label class="file">Enviar arquivo<input id="up1" type="file" accept="audio/*,video/*"></label>
+    <span class="t" id="t1">0:00</span>
    </div>
-
    <div class="track">
-    <div class="lbl"><b>Original</b><small id="infoO">exemplo gerado: um assobio que sobe</small>
-     <button class="play" id="pO" type="button">▶ Tocar original</button></div>
+    <div class="lbl"><b>Sua frase</b><button class="p1" id="pl1" type="button" disabled>▶ Conferir</button></div>
+    <canvas id="cv1"></canvas>
+   </div>
+   <p class="msg" id="m1" role="status"></p>
+   <div class="row" style="margin-top:12px"><button class="go" id="next1" type="button" disabled>Inverter e passar a vez →</button></div>
+  </section>
+
+  <section class="deck hidden" id="s2">
+   <h2>Imite o som ao contrário</h2>
+   <p>Ouça quantas vezes quiser e grave a sua imitação. O jogo inverte o que você gravar: se estiver parecido, você vai ouvir a frase de verdade.</p>
+   <div class="track">
+    <div class="lbl"><b>A frase, ao contrário</b><small id="cnt">ouvida 0 vezes</small>
+     <button class="p1" id="plR" type="button">▶ Ouvir</button></div>
+    <canvas class="big" id="cvR"></canvas>
+   </div>
+   <div class="track">
+    <div class="lbl"><b>Sua imitação</b><small id="tries">nenhuma tentativa ainda</small></div>
+    <div class="row">
+     <button class="rec" id="rec2" type="button"><i></i><span>Gravar imitação</span></button>
+     <button class="p2" id="plA" type="button" disabled>▶ Como gravei</button>
+     <button class="go" id="plAR" type="button" disabled>▶ Invertida</button>
+     <span class="t" id="t2">0:00</span>
+    </div>
+    <div class="track"><canvas class="c2" id="cvA"></canvas></div>
+   </div>
+   <label class="f" for="guess">O que você acha que foi dito?</label>
+   <input type="text" id="guess" placeholder="Escreva seu palpite" autocomplete="off">
+   <p class="msg" id="m2" role="status"></p>
+   <div class="row" style="margin-top:12px"><button class="go" id="next2" type="button" disabled>Revelar a frase →</button></div>
+  </section>
+
+  <section class="deck hidden" id="s3">
+   <h2>E aí, acertou?</h2>
+   <div class="score"><strong id="sc">0</strong><div style="flex:1 1 200px"><div class="meter"><i id="meter"></i></div><p class="verdict" id="verdict"></p></div></div>
+   <p class="guess" id="gshow"></p>
+   <div class="track">
+    <div class="lbl"><b>Frase original</b><button class="p1" id="plO" type="button">▶ Ouvir</button></div>
     <canvas id="cvO"></canvas>
    </div>
-
    <div class="track">
-    <div class="lbl"><b>Ao contrário</b><small>mesma duração, do fim para o começo</small>
-     <span class="row"><button class="play cy" id="pR" type="button">▶ Tocar ao contrário</button>
-     <button id="dl" type="button">Baixar WAV</button></span></div>
-    <canvas id="cvR"></canvas>
+    <div class="lbl"><b>Sua imitação, invertida</b><button class="p2" id="plF" type="button">▶ Ouvir</button></div>
+    <canvas class="c2" id="cvF"></canvas>
    </div>
-   <p id="msg" role="status"></p>
-  </div>
+   <div class="row" style="margin-top:20px">
+    <button class="p1" id="both" type="button">▶ Ouvir as duas em seguida</button>
+    <button class="p2" id="again" type="button">← Tentar de novo</button>
+    <button class="go" id="new" type="button">Nova rodada</button>
+   </div>
+   <p class="note">A nota compara o formato do som (sílabas, ritmo, timbre) e é só uma brincadeira: quem decide se acertou é quem gravou.</p>
+  </section>
  </div>
 </main>
 
-<section class="band" style="background:#220810">
+<section class="band howband">
  <div class="wrap">
   <ul class="how">
-   <li><b>1. Grave ou envie</b>Clique em Gravar e fale; clique de novo para parar. Ou envie MP3, WAV, OGG, M4A, ou arraste o arquivo para a página.</li>
-   <li><b>2. O site inverte</b>Cada amostra do som é lida do fim para o começo, em todos os canais, sem perder qualidade.</li>
-   <li><b>3. Ouça e baixe</b>Compare as duas versões e baixe a invertida como WAV.</li>
+   <li><b>Por que funciona</b>Inverter duas vezes devolve o som original. Se você imitar bem o áudio invertido, a sua imitação invertida soa como a frase.</li>
+   <li><b>Dicas</b>Repita em pedacinhos, exagere as vogais e preste atenção nos “chupões”: são consoantes como p, t e k ao contrário.</li>
+   <li><b>Privacidade</b>Tudo acontece no navegador: nenhum áudio é enviado para servidor. Recarregar a página apaga a rodada.</li>
   </ul>
-  <p class="note">Tudo acontece no seu navegador: o áudio não é enviado para nenhum servidor. Se o navegador bloquear o microfone, use “Enviar arquivo” com uma gravação do celular.</p>
+  <p class="note">Se o navegador bloquear o microfone, use “Enviar arquivo” na primeira etapa com uma gravação do celular.</p>
  </div>
 </section>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const msg=t=>{$('msg').textContent=t};
-let ctx=null,orig=null,rev=null,src=null,playing=null,startAt=0,raf=0,mr=null,chunks=[],recT=0,tick=0,dlCap=null;
-
+let ctx=null,orig=null,rev=null,att=null,attR=null,src=null,playing=null,startAt=0,raf=0,listens=0,tries=0,rec=null,bothT=0;
 const ac=()=>ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)());
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const vezes=n=>n+(n===1?' vez':' vezes');
 
 function reverse(buf){
   const out=ac().createBuffer(buf.numberOfChannels,buf.length,buf.sampleRate);
@@ -105,127 +167,201 @@ function reverse(buf){
   return out;
 }
 
-function draw(cv,buf,color,pos){
+// ---- ondas
+const views={cv1:()=>orig,cvR:()=>rev,cvA:()=>att,cvO:()=>orig,cvF:()=>attR};
+const colors={cv1:'#111',cvR:'#111',cvA:'#111',cvO:'#111',cvF:'#111'};
+function draw(id){
+  const cv=$(id),buf=views[id]();
   const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(!w)return;
   if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   if(!buf)return;
+  const pos=playing&&playing.cv===id?Math.min(1,(ac().currentTime-startAt)/playing.buf.duration):null;
   const d=buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/w)),mid=h/2;
-  let peak=0.0001;for(let i=0;i<d.length;i+=Math.max(1,step>>3))peak=Math.max(peak,Math.abs(d[i]));
+  let peak=1e-4;for(let i=0;i<d.length;i+=Math.max(1,step>>3))peak=Math.max(peak,Math.abs(d[i]));
   const k=(mid-6)/peak;
   for(let x=0;x<w;x++){
     let mn=1,mx=-1;const s=x*step;
     for(let j=0;j<step&&s+j<d.length;j++){const v=d[s+j];if(v<mn)mn=v;if(v>mx)mx=v}
     if(mn>mx)continue;
-    g.fillStyle=pos!=null&&x/w<pos?'#ffffff':color;
+    g.fillStyle=pos!=null&&x/w<pos?'#ff2fa8':colors[id];
     g.fillRect(x,mid-mx*k,1,Math.max(1,(mx-mn)*k));
   }
-  if(pos!=null){g.fillStyle='#fff';g.fillRect(pos*w,0,2,h)}
+  if(pos!=null){g.fillStyle='#111';g.fillRect(pos*w-1,0,3,h)}
 }
-function drawAll(){
-  const p=playing?Math.min(1,(ac().currentTime-startAt)/playing.buf.duration):null;
-  draw($('cvO'),orig,'#ff5c8a',playing&&playing.which==='o'?p:null);
-  draw($('cvR'),rev,'#3de0d0',playing&&playing.which==='r'?p:null);
-}
-const ro=new ResizeObserver(drawAll);ro.observe($('cvO'));ro.observe($('cvR'));
+const drawAll=()=>Object.keys(views).forEach(draw);
+const ro=new ResizeObserver(drawAll);Object.keys(views).forEach(id=>ro.observe($(id)));
 
-function setBuf(buf,info){
-  stop();orig=buf;rev=reverse(buf);
-  $('infoO').textContent=info;$('time').textContent=fmt(buf.duration);
-  ['pO','pR','dl'].forEach(i=>$(i).disabled=false);
-  drawAll();
-}
-
+// ---- reprodução
+const labels={};
 function stop(){
+  clearTimeout(bothT);
   if(src){src.onended=null;try{src.stop()}catch(e){}}
-  src=null;playing=null;cancelAnimationFrame(raf);
-  $('pO').textContent='▶ Tocar original';$('pR').textContent='▶ Tocar ao contrário';
-  drawAll();
+  if(playing)$(playing.btn).textContent=labels[playing.btn];
+  src=null;playing=null;cancelAnimationFrame(raf);drawAll();
 }
-async function play(which){
-  const was=playing&&playing.which;stop();
-  if(was===which)return;
+async function play(buf,btn,cv,then){
+  const same=playing&&playing.btn===btn;stop();
+  if(same||!buf)return;
   const c=ac();try{await c.resume()}catch(e){}
-  const buf=which==='o'?orig:rev;if(!buf)return;
   src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);
-  src.onended=stop;startAt=c.currentTime;src.start();
-  playing={which,buf};
-  $(which==='o'?'pO':'pR').textContent='■ Parar';
-  const loop=()=>{drawAll();if(playing)raf=requestAnimationFrame(loop)};loop();
+  src.onended=()=>{stop();then&&then()};startAt=c.currentTime;src.start();
+  labels[btn]=labels[btn]||$(btn).textContent;
+  playing={buf,btn,cv};$(btn).textContent='■ Parar';
+  const loop=()=>{draw(cv);if(playing)raf=requestAnimationFrame(loop)};loop();
 }
-$('pO').onclick=()=>play('o');
-$('pR').onclick=()=>play('r');
 
-async function loadBlob(blob,name){
-  msg('Invertendo…');
-  try{
-    const ab=await blob.arrayBuffer();
-    const buf=await new Promise((ok,no)=>{const p=ac().decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)});
-    setBuf(buf,name+' · '+fmt(buf.duration));
-    msg('Pronto! Toque a versão ao contrário.');
-  }catch(e){msg('Não consegui ler esse arquivo. Tente MP3, WAV, OGG ou M4A.')}
-}
-$('up').onchange=e=>{const f=e.target.files[0];if(f)loadBlob(f,f.name);e.target.value=''};
-const dz=$('drop');
-dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
-dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadBlob(f,f.name)});
-
-$('rec').onclick=async()=>{
-  const b=$('rec');
-  if(mr&&mr.state==='recording'){mr.stop();return}
+// ---- gravação (as duas etapas usam)
+async function record(btnId,tId,msgId,done){
+  const b=$(btnId),span=b.querySelector('span');
+  if(rec&&rec.mr.state==='recording'){rec.mr.stop();return}
   stop();
   let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  catch(e){msg('O microfone foi bloqueado aqui. Grave no celular e use “Enviar arquivo”, ou abra o site direto no navegador.');return}
-  chunks=[];mr=new MediaRecorder(stream);
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+  catch(e){$(msgId).textContent='O microfone foi bloqueado. Libere o acesso no navegador e tente de novo.';return}
+  const chunks=[],mr=new MediaRecorder(stream),t0=Date.now(),old=span.textContent;
+  const tick=setInterval(()=>$(tId).textContent=fmt((Date.now()-t0)/1000),250);
+  rec={mr};
   mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  mr.onstop=()=>{
-    stream.getTracks().forEach(t=>t.stop());clearInterval(tick);
-    b.classList.remove('on');b.querySelector('span').textContent='Gravar';
-    loadBlob(new Blob(chunks,{type:mr.mimeType}),'sua gravação');
+  mr.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());clearInterval(tick);rec=null;
+    b.classList.remove('on');span.textContent=old;
+    const buf=await decode(new Blob(chunks,{type:mr.mimeType}),msgId);
+    if(buf)done(buf);
   };
-  mr.start();recT=Date.now();
-  b.classList.add('on');b.querySelector('span').textContent='Parar';
-  msg('Gravando… fale alguma coisa.');
-  tick=setInterval(()=>$('time').textContent=fmt((Date.now()-recT)/1000),250);
-};
-
-function wav(buf){
-  const ch=buf.numberOfChannels,n=buf.length,sr=buf.sampleRate,len=44+n*ch*2;
-  const v=new DataView(new ArrayBuffer(len));let o=0;
-  const s=t=>{for(const c of t)v.setUint8(o++,c.charCodeAt(0))},u32=x=>{v.setUint32(o,x,true);o+=4},u16=x=>{v.setUint16(o,x,true);o+=2};
-  s('RIFF');u32(len-8);s('WAVE');s('fmt ');u32(16);u16(1);u16(ch);u32(sr);u32(sr*ch*2);u16(ch*2);u16(16);s('data');u32(n*ch*2);
-  const d=[];for(let c=0;c<ch;c++)d.push(buf.getChannelData(c));
-  for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const x=Math.max(-1,Math.min(1,d[c][i]));v.setInt16(o,x<0?x*0x8000:x*0x7fff,true);o+=2}
-  return new Blob([v],{type:'audio/wav'});
+  mr.start();b.classList.add('on');span.textContent='Parar';
+  $(msgId).textContent='Gravando…';
 }
-$('dl').onclick=async()=>{
-  if(!rev)return;
-  const blob=wav(rev),filename='audio-ao-contrario.wav';
-  if(dlCap){
-    try{await dlCap.save({filename,data:blob});msg('Arquivo salvo.')}
-    catch(e){msg('O download foi cancelado.')}
-    return;
-  }
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-};
-
-// exemplo: assobio que sobe com dois toques no fim — ao contrário ele desce
-{
-  const c=ac(),sr=c.sampleRate,n=Math.floor(sr*2.2),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);
-  let ph=0;
-  for(let i=0;i<n;i++){
-    const t=i/sr;let v=0;
-    if(t<1.4){const f=300+t*600;ph+=2*Math.PI*f/sr;v=Math.sin(ph)*Math.min(1,t*8)*Math.min(1,(1.4-t)*10)*0.6}
-    for(const s of[1.6,1.9]){const u=t-s;if(u>=0&&u<0.25)v+=Math.sin(2*Math.PI*880*u)*Math.exp(-u*18)*0.8}
-    d[i]=v;
-  }
-  setBuf(b,'exemplo gerado: um assobio que sobe');
+async function decode(blob,msgId){
+  try{
+    const ab=await blob.arrayBuffer();
+    return await new Promise((ok,no)=>{const p=ac().decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)});
+  }catch(e){$(msgId).textContent='Não consegui ler esse áudio. Tente de novo.';return null}
 }
 
-if(window.claude&&claude.use)claude.use('downloads').then(x=>{dlCap=x}).catch(()=>{});
+// ---- nota de parecença: energia em 20 bandas de frequência por quadro + DTW
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){
+    const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;
+      for(let j=0;j<h;j++){const k=i+j+h,tr=re[k]*cr-im[k]*ci,ti=re[k]*ci+im[k]*cr;
+        re[k]=re[i+j]-tr;im[k]=im[i+j]-ti;re[i+j]+=tr;im[i+j]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}
+  }
+}
+function features(buf){
+  const sr=buf.sampleRate,d=buf.getChannelData(0),N=1024,hop=Math.round(sr*0.012),B=20;
+  const edges=[];for(let i=0;i<=B;i++)edges.push(Math.round(100*Math.pow(60,i/B)*N/sr));
+  const win=new Float32Array(N).map((_,i)=>0.5-0.5*Math.cos(2*Math.PI*i/N));
+  const fr=[],en=[];
+  for(let s=0;s+N<=d.length;s+=hop){
+    const re=new Float32Array(N),im=new Float32Array(N);
+    for(let i=0;i<N;i++)re[i]=d[s+i]*win[i];
+    fft(re,im);
+    const v=new Float32Array(B);let e=0;
+    for(let b=0;b<B;b++){let p=0;for(let k=edges[b];k<Math.max(edges[b+1],edges[b]+1);k++)p+=re[k]*re[k]+im[k]*im[k];v[b]=Math.log(p+1e-9);e+=p}
+    fr.push(v);en.push(Math.log(e+1e-12));
+  }
+  if(!fr.length)return [];
+  // corta o silêncio do começo e do fim (30 dB abaixo do pico)
+  const mx=Math.max(...en),thr=mx-Math.log(1000);
+  let a=0,z=en.length-1;while(a<z&&en[a]<thr)a++;while(z>a&&en[z]<thr)z--;
+  const out=fr.slice(a,z+1);
+  // tira a média no tempo (microfone e voz diferentes) e normaliza cada quadro
+  const mean=new Float32Array(B);out.forEach(v=>v.forEach((x,i)=>mean[i]+=x/out.length));
+  const st=out.map(v=>v.map((x,i)=>x-mean[i]));
+  // deltas: como o espectro muda (+-2 quadros); ao contrário eles trocam de sinal,
+  // então a ordem das sílabas passa a contar
+  const L=st.length,at=i=>st[Math.max(0,Math.min(L-1,i))];
+  return st.map((v,t)=>{
+    const dv=v.map((_,b)=>(at(t+1)[b]-at(t-1)[b]+2*(at(t+2)[b]-at(t-2)[b]))/10*DW);
+    const u=[...v,...dv];let m=0;u.forEach(x=>m+=x*x);m=Math.sqrt(m)||1;return u.map(x=>x/m);
+  });
+}
+function similarity(a,b){
+  const A=features(a),Bf=features(b),n=A.length,m=Bf.length;
+  if(n<5||m<5)return 0;
+  let prev=new Float32Array(m+1).fill(Infinity),cur=new Float32Array(m+1);prev[0]=0;
+  let lp=new Float32Array(m+1),lc=new Float32Array(m+1);
+  for(let i=1;i<=n;i++){
+    cur[0]=Infinity;
+    const x=A[i-1];
+    // faixa de Sakoe-Chiba: o alinhamento não pode adiantar/atrasar mais de 20% da frase
+    const lo=Math.max(1,Math.floor((i/n-0.2)*m)),hi=Math.min(m,Math.ceil((i/n+0.2)*m));
+    for(let j=1;j<lo;j++)cur[j]=Infinity;
+    for(let j=hi+1;j<=m;j++)cur[j]=Infinity;
+    for(let j=lo;j<=hi;j++){
+      const y=Bf[j-1];let dot=0;for(let k=0;k<x.length;k++)dot+=x[k]*y[k];
+      let best=prev[j-1],bl=lp[j-1];
+      if(prev[j]<best){best=prev[j];bl=lp[j]}
+      if(cur[j-1]<best){best=cur[j-1];bl=lc[j-1]}
+      cur[j]=best+(1-dot);lc[j]=bl+1;
+    }
+    [prev,cur]=[cur,prev];[lp,lc]=[lc,lp];
+  }
+  const avg=prev[m]/lp[m],ratio=Math.max(n,m)/Math.min(n,m);
+  let s=Math.max(0,Math.min(1,(SIM_BAD-avg)/(SIM_BAD-SIM_GOOD)));
+  if(ratio>1.6)s*=Math.max(0.4,1-(ratio-1.6)*0.5);
+  return {score:Math.round(s*100),avg};
+}
+// Calibrado com vozes sintetizadas (espeak-ng): mesma frase em outra voz/velocidade
+// dá 0,1 a 0,3; a frase ao contrário, 0,41; outras frases, 0,45 a 0,55; ruído, 0,9.
+const SIM_GOOD=0.28,SIM_BAD=0.62,DW=3;
+
+// ---- fluxo do jogo
+function stage(n,scroll=true){
+  stop();
+  [1,2,3].forEach(i=>$('s'+i).classList.toggle('hidden',i!==n));
+  [...$('steps').children].forEach((li,i)=>{li.classList.toggle('on',i===n-1);li.classList.toggle('done',i<n-1)});
+  requestAnimationFrame(drawAll);
+  if(scroll)$('steps').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function setOrig(buf,msg){
+  orig=buf;$('t1').textContent=fmt(buf.duration);
+  $('pl1').disabled=$('next1').disabled=false;
+  $('m1').textContent=msg;draw('cv1');
+}
+function setAttempt(b){
+  att=b;attR=reverse(b);tries++;
+  $('tries').textContent=tries+'ª tentativa · '+fmt(b.duration);
+  $('plA').disabled=$('plAR').disabled=$('next2').disabled=false;
+  $('m2').textContent='Ouça a imitação invertida. Parece uma frase? Se não, grave de novo.';
+  draw('cvA');
+}
+$('rec1').onclick=()=>record('rec1','t1','m1',b=>setOrig(b,'Gravado! Confira e passe a vez.'));
+$('up1').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=await decode(f,'m1');if(b)setOrig(b,'Arquivo carregado: '+f.name)};
+$('pl1').onclick=()=>play(orig,'pl1','cv1');
+$('next1').onclick=()=>{
+  rev=reverse(orig);att=attR=null;listens=0;tries=0;
+  $('cnt').textContent='ouvida 0 vezes';$('tries').textContent='nenhuma tentativa ainda';
+  $('plA').disabled=$('plAR').disabled=$('next2').disabled=true;$('guess').value='';$('m2').textContent='';$('t2').textContent='0:00';
+  stage(2);
+};
+$('plR').onclick=()=>{if(!playing||playing.btn!=='plR'){listens++;$('cnt').textContent='ouvida '+vezes(listens)}play(rev,'plR','cvR')};
+$('rec2').onclick=()=>record('rec2','t2','m2',b=>{setAttempt(b);play(attR,'plAR','cvA')});
+$('plA').onclick=()=>play(att,'plA','cvA');
+$('plAR').onclick=()=>play(attR,'plAR','cvA');
+$('next2').onclick=()=>{
+  stage(3);
+  const g=$('guess').value.trim();
+  $('gshow').textContent=g?'Palpite: “'+g+'”':'Sem palpite escrito.';
+  $('sc').textContent='…';$('meter').style.width='0';$('verdict').textContent='Comparando…';
+  setTimeout(()=>{
+    const s=similarity(orig,attR).score||0;
+    $('sc').textContent=s;$('meter').style.width=s+'%';
+    $('verdict').textContent=(s>=75?'Impressionante, quase igual!':s>=55?'Muito bom, dá para reconhecer.':s>=35?'Chegou perto. Mais uma?':'Bem diferente. Tenta de novo!')
+      +' · '+tries+(tries===1?' tentativa':' tentativas')+', ouviu '+vezes(listens);
+  },50);
+};
+$('plO').onclick=()=>play(orig,'plO','cvO');
+$('plF').onclick=()=>play(attR,'plF','cvF');
+$('both').onclick=()=>play(orig,'plO','cvO',()=>{bothT=setTimeout(()=>play(attR,'plF','cvF'),400)});
+$('again').onclick=()=>stage(2);
+$('new').onclick=()=>{orig=rev=att=attR=null;$('pl1').disabled=$('next1').disabled=true;$('m1').textContent='';$('t1').textContent='0:00';stage(1)};
+
+stage(1,false);
 }
 </script>
 </body>
