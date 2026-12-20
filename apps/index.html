@@ -4,25 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mini apps</title>
+<meta name="claude:search" content="Página inicial de uma coleção de mini apps de navegador, cada um um cartão que leva ao app. Visual neobrutalista: fundo amarelo, cartões brancos com bordas pretas grossas, sombras duras e etiquetas coloridas. Também chamado de lista de apps, portfólio de experimentos ou laboratório de brinquedos web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark}
-body{margin:0;font:17px/1.55 system-ui,sans-serif;background:light-dark(#fff,#15121a);color:light-dark(#15121a,#f3eef7)}
-main{max-width:640px;margin:0 auto;padding:48px 16px}
-h1{font-size:40px;line-height:1.05;margin:0 0 24px}
-ul{list-style:none;margin:0;padding:0}
-li{border-top:1px solid light-dark(#ddd,#3a3342)}
-a{display:block;padding:16px 0;color:inherit;text-decoration:none}
-a b{display:block;font-size:20px}
-a span{opacity:.7}
-a:hover b,a:focus-visible b{text-decoration:underline}
+:root{color-scheme:light;--bg:#ffe14d;--ink:#111;--pink:#ff6bcb;--cy:#4dd9ff;--lime:#a3ff5c;--b:3px solid #111}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;max-width:1040px;width:100%;margin:0 auto;padding:clamp(32px,6vw,72px) max(5vw,16px)}
+h1{font:900 clamp(48px,11vw,104px)/.95 Archivo,system-ui,sans-serif;margin:0 0 20px;letter-spacing:-.02em}
+h1 em{font-style:normal;display:inline-block;background:var(--pink);border:var(--b);box-shadow:6px 6px 0 #111;padding:0 .12em;transform:rotate(-2deg)}
+.lead{font-size:20px;max-width:46ch;margin:0 0 clamp(32px,5vw,56px)}
+ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;margin:0;padding:0;list-style:none}
+a.card{display:flex;flex-direction:column;height:100%;background:#fff;border:var(--b);box-shadow:8px 8px 0 #111;color:inherit;text-decoration:none;transition:transform .08s,box-shadow .08s}
+a.card:hover{transform:translate(-3px,-3px);box-shadow:11px 11px 0 #111}
+a.card:active{transform:translate(8px,8px);box-shadow:0 0 0 #111}
+a.card:focus-visible{outline:3px solid #111;outline-offset:4px}
+.art{border-bottom:var(--b);height:150px;display:grid;place-items:center}
+.art svg{width:85%;height:100px}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body b{font:900 26px/1.1 Archivo,sans-serif}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.tags span{font-size:14px;font-weight:700;border:2px solid #111;padding:2px 10px;background:var(--lime)}
+.soon{border:3px dashed #111;display:grid;place-items:center;min-height:260px;padding:24px;text-align:center;font-weight:700}
+footer{border-top:var(--b);background:var(--cy);padding:18px max(5vw,16px);font-weight:600}
+footer p{max-width:1040px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Mini apps</h1>
-<ul>
- <li><a href="audio-reverso/"><b>Áudio ao contrário</b><span>Grave ou envie um áudio e ouça de trás para frente.</span></a></li>
-</ul>
+ <h1>Mini <em>apps</em></h1>
+ <p class="lead">Brinquedos pequenos que rodam direto no navegador. Escolha um e divirta-se.</p>
+ <ul id="list"></ul>
 </main>
+<footer><p>Tudo roda no seu navegador: nada do que você grava ou envia sai do seu aparelho.</p></footer>
+<script>
+{
+const bars=Array.from({length:30},(_,i)=>{const h=10+Math.abs(Math.sin(i*0.9)*Math.cos(i*0.31))*70;return `<rect x="${i*10+2}" y="${45-h/2}" width="6" height="${h}" fill="#111"/>`}).join('');
+const apps=[
+  {href:'audio-reverso/',name:'Áudio ao contrário',bg:'#ff6bcb',
+   desc:'Um grava uma frase em segredo; o outro ouve de trás para frente e tenta imitar até a frase aparecer.',
+   tags:['jogo','2 pessoas','microfone'],
+   art:`<svg viewBox="0 0 300 100" aria-hidden="true">${bars}<path d="M270 92 H30 m12 -9 l-12 9 l12 9" stroke="#111" stroke-width="4" fill="none"/></svg>`}
+];
+document.getElementById('list').innerHTML=apps.map(a=>`<li><a class="card" href="${a.href}"><div class="art" style="background:${a.bg}">${a.art}</div><div class="body"><b>${a.name}</b><span>${a.desc}</span><div class="tags">${a.tags.map(t=>`<span>${t}</span>`).join('')}</div></div></a></li>`).join('')
+ +'<li class="soon">Mais apps em breve</li>';
+}
+</script>
 </body>
 </html>
