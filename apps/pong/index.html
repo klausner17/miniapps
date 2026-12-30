@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pong online</title>
+<meta name="claude:search" content="Jogo de Pong multiplayer online para duas pessoas, no estilo dos videogames antigos: quadra preta, bola quadrada, placar em pixels e bipes. Joga com quem estiver esperando ou chama um amigo por link. Visual neobrutalista em volta: fundo amarelo, bordas pretas grossas, sombras duras. Também chamado de ping pong, tênis de mesa retrô ou jogo de raquetes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe14d;--ink:#111;--card:#fff;--pink:#ff6bcb;--cy:#4dd9ff;--lime:#a3ff5c;--sh:5px 5px 0 #111;--b:3px solid #111}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.back{display:inline-block;font-weight:700;color:var(--ink);margin-bottom:10px}
+h1{font:900 clamp(36px,7vw,60px)/1 Archivo,system-ui,sans-serif;margin:0 0 18px;letter-spacing:-.01em}
+h1 span{display:inline-block;background:var(--cy);border:var(--b);box-shadow:var(--sh);padding:0 .15em}
+.deck{background:var(--card);border:var(--b);box-shadow:8px 8px 0 #111;padding:clamp(10px,2vw,20px)}
+canvas{display:block;width:100%;aspect-ratio:320/200;border:var(--b);background:#111;image-rendering:pixelated;touch-action:none}
+.msg{font-weight:700;font-size:18px;min-height:1.55em;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:700 16px "Space Grotesk",sans-serif;min-height:48px;padding:0 18px;border:var(--b);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 #111}
+button:active:not(:disabled){transform:translate(5px,5px);box-shadow:0 0 0 #111}
+button:focus-visible{outline:3px solid #111;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.go{background:var(--lime)}.p1{background:var(--pink)}.p2{background:var(--cy)}
+#som{margin-left:auto}
+.pad{display:none;height:150px;margin-top:14px;border:3px dashed #111;background:#c9f3ff;place-items:center;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(pointer:coarse){.jogando .pad{display:grid}}
+.nota{font-size:14px;margin:24px 0 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <a class="back" href="../">← Mini apps</a>
+ <h1>Pong <span>online</span></h1>
+ <section class="deck" id="deck">
+  <canvas id="tela" width="320" height="200" role="img" aria-label="Quadra de Pong"></canvas>
+  <p class="msg" id="msg" role="status">Primeiro a fazer 7 pontos vence.</p>
+  <div class="row">
+   <button class="go" id="rapida" type="button">Jogar agora</button>
+   <button class="p1" id="amigo" type="button">Chamar um amigo</button>
+   <button class="p2" id="convite" type="button" hidden>Enviar convite</button>
+   <button class="go" id="revanche" type="button" hidden>Revanche</button>
+   <button id="sair" type="button" hidden>Sair</button>
+   <button id="som" type="button" aria-pressed="true">Som: ligado</button>
+  </div>
+  <div class="pad" id="pad">Arraste aqui para mover</div>
+ </section>
+ <p class="nota">Mouse, dedo ou teclas W/S e ↑/↓. Este jogo é online: o movimento da sua raquete passa pelo servidor, e nada fica gravado.</p>
+</main>
+<script src="vendor/colyseus-0.18.11.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Mesmas medidas de servers/pong/src/jogo.js. Mudou la, mude aqui.
+const L=320,A=200,RAQ_L=5,RAQ_A=36,RAQ_X=12,RAQ_V=260,BOLA=5;
+const limitar=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cliente=new Colyseus.Client(new URL('ws',location.href.split(/[?#]/)[0]).href);
+
+let sala=null,ocupado=false,privada=false;
+let alvo=A/2,enviado=null,enviadoEm=0,meuY=A/2,outroY=A/2;
+const bola={x:L/2,y:A/2,vx:90,vy:60};
+let ant={vx:0,vy:0,p:0,fase:''};
+
+/* ---------- som ---------- */
+let audio=null,comSom=true;
+function bipe(f,ms){
+  if(!comSom||!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.setValueAtTime(0,t+ms/1000);
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+ms/1000+.02);
+}
+function ligarAudio(){try{audio??=new AudioContext();audio.resume()}catch{}}
+$('som').onclick=()=>{comSom=!comSom;ligarAudio();$('som').textContent='Som: '+(comSom?'ligado':'desligado');$('som').setAttribute('aria-pressed',comSom)};
+
+/* ---------- conexao ---------- */
+const msg=t=>{if($('msg').textContent!==t)$('msg').textContent=t};
+const eu=()=>sala?.state?.jogadores?.get(sala.sessionId);
+const outro=()=>{let r;sala?.state?.jogadores?.forEach((j,id)=>{if(id!==sala.sessionId)r=j});return r};
+
+async function entrar(abrir,ehPrivada){
+  if(ocupado||sala)return;
+  ocupado=true;ligarAudio();botoes();msg('Conectando...');
+  try{
+    const s=await abrir();
+    sala=s;privada=ehPrivada;alvo=meuY=outroY=A/2;enviado=null;ant={vx:0,vy:0,p:0,fase:''};
+    if(privada)history.replaceState(null,'','?sala='+s.roomId);
+    let motivo='Você saiu da partida.';
+    s.onStateChange(()=>atualizar());
+    s.onMessage('reinicio',()=>{motivo='O servidor foi atualizado. É só jogar de novo.'});
+    s.onDrop(()=>{motivo='A conexão caiu. Tente jogar de novo.';msg('Conexão caiu. Reconectando...')});
+    s.onReconnect(()=>{motivo='Você saiu da partida.';enviado=null;atualizar()});
+    s.onError(()=>{});
+    s.onLeave(()=>{sala=null;privada=false;history.replaceState(null,'',location.pathname);demo();botoes();msg(motivo)});
+  }catch(e){
+    const cheia=ehPrivada&&new URLSearchParams(location.search).has('sala');
+    history.replaceState(null,'',location.pathname);
+    msg(cheia&&e instanceof Colyseus.MatchMakeError?'Essa sala já encheu ou não existe mais. Comece outra partida.':'Não consegui falar com o servidor. Tente de novo daqui a pouco.');
+  }
+  ocupado=false;botoes();if(sala?.state)atualizar();
+}
+const demo=()=>Object.assign(bola,{x:L/2,y:A/2,vx:90,vy:60});
+
+function botoes(){
+  const f=sala?.state?.fase;
+  $('rapida').hidden=$('amigo').hidden=!!sala;
+  $('rapida').disabled=$('amigo').disabled=ocupado;
+  $('sair').hidden=!sala;
+  $('convite').hidden=!(sala&&privada&&f==='esperando');
+  $('revanche').hidden=f!=='fim';
+  $('revanche').disabled=!!eu()?.revanche;
+  $('deck').classList.toggle('jogando',!!sala&&f!=='esperando');
+}
+
+function atualizar(){
+  const s=sala?.state,e=eu();if(!s||!e)return;
+  const o=outro();
+  const b=s.bola,p=e.pontos+(o?.pontos??0);
+  if(s.fase==='esperando'){if(ant.fase!=='esperando')demo()}
+  else{
+    // A bola anda sozinha na tela; aqui so corrige a rota com o que o servidor disse.
+    const virou=b.vx*bola.vx<=0||b.vy*bola.vy<0,longe=Math.hypot(b.x-bola.x,b.y-bola.y);
+    const k=longe>30||s.fase!=='jogando'?1:virou?.6:.25;
+    bola.x+=(b.x-bola.x)*k;bola.y+=(b.y-bola.y)*k;bola.vx=b.vx;bola.vy=b.vy;
+    if(p>ant.p)bipe(180,260);
+    else if(ant.vx*b.vx<0)bipe(460,50);
+    else if(ant.vy*b.vy<0)bipe(230,40);
+    if(s.fase==='contagem'&&ant.fase==='esperando')bipe(700,120);
+  }
+  ant={vx:b.vx,vy:b.vy,p,fase:s.fase};
+  if(o&&!o.online)msg('A conexão do outro jogador caiu. Esperando até 15 segundos...');
+  else if(s.fase==='esperando')msg(privada?`Sala ${sala.roomId}: envie o convite e espere a outra pessoa entrar.`:'Procurando alguém para jogar...');
+  else if(s.fase==='fim'){
+    const r=s.vencedor===e.lado?'Você venceu!':'Você perdeu.';
+    msg(e.revanche?r+' Esperando a outra pessoa aceitar a revanche...':o?.revanche?r+' A outra pessoa quer revanche.':r);
+  }else msg(`Você está na ${e.lado===0?'esquerda':'direita'}, de rosa. Vence quem fizer 7.`);
+  botoes();
+}
+
+$('rapida').onclick=()=>entrar(()=>cliente.joinOrCreate('pong'),false);
+$('amigo').onclick=()=>entrar(()=>cliente.create('pong',{privada:true}),true);
+$('revanche').onclick=()=>sala?.send('revanche');
+$('sair').onclick=()=>sala?.leave();
+$('convite').onclick=async()=>{
+  const url=location.href;
+  try{
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'Pong online',text:'Bora um Pong?',url});
+    else{await navigator.clipboard.writeText(url);msg('Link copiado. Mande para a outra pessoa.')}
+  }catch(e){if(e.name!=='AbortError')msg('Copie este link: '+url)}
+};
+{
+  const cod=new URLSearchParams(location.search).get('sala');
+  if(cod&&/^[a-z]{5}$/i.test(cod)){
+    // Entra por toque, para o navegador liberar o som.
+    $('rapida').textContent='Entrar na sala '+cod.toUpperCase();
+    msg('Você foi chamado para uma partida.');
+    $('rapida').onclick=async()=>{
+      await entrar(()=>cliente.joinById(cod.toUpperCase()),true);
+      $('rapida').textContent='Jogar agora';
+      $('rapida').onclick=()=>entrar(()=>cliente.joinOrCreate('pong'),false);
+    };
+  }
+}
+
+/* ---------- controles ---------- */
+const teclas=new Set(),SOBE=['w','arrowup'],DESCE=['s','arrowdown'];
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(!sala||e.ctrlKey||e.metaKey||!(SOBE.includes(k)||DESCE.includes(k)))return;
+  teclas.add(k);e.preventDefault();
+});
+addEventListener('keyup',e=>teclas.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>teclas.clear());
+const mira=y=>{alvo=limitar(y,RAQ_A/2,A-RAQ_A/2)};
+$('tela').addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  const r=$('tela').getBoundingClientRect();mira((e.clientY-r.top)/r.height*A);
+});
+for(const id of['tela','pad']){ // dedo: arrasta em relacao a onde encostou
+  let y0=null,a0=0;const el=$(id);
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;y0=e.clientY;a0=alvo;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(y0!==null&&e.pointerType!=='mouse')mira(a0+(e.clientY-y0)*1.5)});
+  for(const f of['pointerup','pointercancel'])el.addEventListener(f,()=>{y0=null});
+}
+
+/* ---------- desenho ---------- */
+const cx=$('tela').getContext('2d');
+const FONTE={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,7,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],7:[7,1,1,1,1],8:[7,5,7,5,7],9:[7,5,7,1,7]};
+function numero(n,x,y,t){
+  FONTE[n]?.forEach((l,i)=>{for(let c=0;c<3;c++)if(l&(4>>c))cx.fillRect(x+c*t,y+i*t,t,t)});
+}
+function desenhar(){
+  const s=sala?.state,e=eu(),o=outro(),lado=e?.lado??-1;
+  cx.fillStyle='#111';cx.fillRect(0,0,L,A);
+  cx.fillStyle='#777';for(let y=4;y<A;y+=12)cx.fillRect(L/2-1,y,3,6);
+  const valendo=e&&s.fase!=='esperando';
+  if(valendo){
+    const pts=lado===0?[e.pontos,o?.pontos??0]:[o?.pontos??0,e.pontos];
+    cx.fillStyle='#bbb';numero(pts[0],L/2-52,14,7);numero(pts[1],L/2+32,14,7);
+  }
+  const ys=!valendo?[bola.y,bola.y].map(y=>limitar(y,RAQ_A/2,A-RAQ_A/2)):lado===0?[meuY,outroY]:[outroY,meuY];
+  ys.forEach((y,i)=>{
+    cx.fillStyle=valendo&&i===lado?'#ff6bcb':'#fff';
+    cx.fillRect(i?L-RAQ_X-RAQ_L:RAQ_X,Math.round(y-RAQ_A/2),RAQ_L,RAQ_A);
+  });
+  if(s?.fase!=='fim'){cx.fillStyle='#fff';cx.fillRect(Math.round(bola.x-BOLA/2),Math.round(bola.y-BOLA/2),BOLA,BOLA)}
+  if(valendo&&s.fase==='contagem'&&s.contagem>0){
+    cx.fillStyle='#111';cx.fillRect(L/2-19,A/2+16,38,58);
+    cx.fillStyle='#ffe14d';numero(s.contagem,L/2-15,A/2+20,10);
+  }
+  cx.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<A;y+=2)cx.fillRect(0,y,L,1);
+}
+
+let ultimo=performance.now();
+function quadro(agora){
+  const dt=Math.min(.05,(agora-ultimo)/1000);ultimo=agora;
+  const s=sala?.state,e=eu(),o=outro(),pausa=!!o&&!o.online;
+  if([...teclas].some(k=>SOBE.includes(k)))mira(Math.min(alvo,meuY)-RAQ_V*dt*2);
+  else if([...teclas].some(k=>DESCE.includes(k)))mira(Math.max(alvo,meuY)+RAQ_V*dt*2);
+  if(e&&!pausa){
+    // Minha raquete responde na hora; o servidor aplica o mesmo limite.
+    const passo=RAQ_V*dt;
+    meuY=limitar(meuY+limitar(alvo-meuY,-passo,passo),RAQ_A/2,A-RAQ_A/2);
+    if(alvo!==enviado&&agora-enviadoEm>30){sala.send('alvo',alvo);enviado=alvo;enviadoEm=agora}
+    if(alvo===enviado&&agora-enviadoEm>400&&Math.abs(meuY-e.y)>1)meuY+=(e.y-meuY)*.2;
+  }
+  if(o)outroY+=(o.y-outroY)*Math.min(1,dt*25);
+  const solta=!e||s.fase==='esperando';
+  if(solta||(s.fase==='jogando'&&!pausa)){
+    bola.x+=bola.vx*dt;bola.y+=bola.vy*dt;
+    const r=BOLA/2;
+    if(bola.y<r){bola.y=r;bola.vy=Math.abs(bola.vy)}
+    if(bola.y>A-r){bola.y=A-r;bola.vy=-Math.abs(bola.vy)}
+    const face=RAQ_X+RAQ_L+r;
+    if(solta){
+      if(bola.x<face){bola.x=face;bola.vx=Math.abs(bola.vx)}
+      if(bola.x>L-face){bola.x=L-face;bola.vx=-Math.abs(bola.vx)}
+    }else{
+      // Se a raquete cobre a bola, segura ela na face ate o servidor confirmar.
+      const [ye,yd]=e.lado===0?[meuY,outroY]:[outroY,meuY],cobre=y=>Math.abs(bola.y-y)<=RAQ_A/2+r;
+      if(bola.vx<0&&bola.x<face&&bola.x>face-10&&cobre(ye))bola.x=face;
+      if(bola.vx>0&&bola.x>L-face&&bola.x<L-face+10&&cobre(yd))bola.x=L-face;
+    }
+  }
+  desenhar();
+  requestAnimationFrame(quadro);
+}
+botoes();requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>

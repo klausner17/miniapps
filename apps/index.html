@@ -39,7 +39,7 @@ footer p{max-width:1040px;margin:0 auto}
  <p class="lead">Brinquedos pequenos que rodam direto no navegador. Escolha um e divirta-se.</p>
  <ul id="list"></ul>
 </main>
-<footer><p>Tudo roda no seu navegador: nada do que você grava ou envia sai do seu aparelho.</p></footer>
+<footer><p>O que você grava ou envia não sai do seu aparelho. Só os jogos online usam um servidor, para juntar os jogadores.</p></footer>
 <script>
 {
 const bars=Array.from({length:30},(_,i)=>{const h=10+Math.abs(Math.sin(i*0.9)*Math.cos(i*0.31))*70;return `<rect x="${i*10+2}" y="${45-h/2}" width="6" height="${h}" fill="#111"/>`}).join('');
@@ -47,7 +47,11 @@ const apps=[
   {href:'audio-reverso/',name:'Áudio ao contrário',bg:'#ff6bcb',
    desc:'Um grava uma frase em segredo; o outro ouve de trás para frente e tenta imitar até a frase aparecer.',
    tags:['jogo','2 pessoas','microfone'],
-   art:`<svg viewBox="0 0 300 100" aria-hidden="true">${bars}<path d="M270 92 H30 m12 -9 l-12 9 l12 9" stroke="#111" stroke-width="4" fill="none"/></svg>`}
+   art:`<svg viewBox="0 0 300 100" aria-hidden="true">${bars}<path d="M270 92 H30 m12 -9 l-12 9 l12 9" stroke="#111" stroke-width="4" fill="none"/></svg>`},
+  {href:'pong/',name:'Pong online',bg:'#4dd9ff',
+   desc:'O clássico das duas raquetes, agora pela internet. Jogue com quem estiver esperando ou chame um amigo por link.',
+   tags:['jogo','2 pessoas','online'],
+   art:`<svg viewBox="0 0 300 100" aria-hidden="true"><rect x="30" width="240" height="100" fill="#111"/><path d="M150 4 V100" stroke="#777" stroke-width="4" stroke-dasharray="8 8"/><path d="M44 20h7v36h-7zM249 46h7v36h-7zM196 40h9v9h-9z" fill="#fff"/></svg>`}
 ];
 document.getElementById('list').innerHTML=apps.map(a=>`<li><a class="card" href="${a.href}"><div class="art" style="background:${a.bg}">${a.art}</div><div class="body"><b>${a.name}</b><span>${a.desc}</span><div class="tags">${a.tags.map(t=>`<span>${t}</span>`).join('')}</div></div></a></li>`).join('')
  +'<li class="soon">Mais apps em breve</li>';
