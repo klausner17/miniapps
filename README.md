@@ -7,9 +7,11 @@ de servidor (jogo online) tem tambem uma pasta em `servers/`.
 ```
 apps/
 ├── index.html          # lista dos apps
+├── blocaria/           # jogo: mundo 3D de blocos para construir com amigos
 ├── audio-reverso/      # jogo: imitar uma frase ouvida ao contrario
 └── pong/               # jogo: Pong online para duas pessoas
 servers/
+├── blocaria/           # servidor do blocaria (Colyseus + SQLite)
 └── pong/               # servidor Colyseus do pong (Node)
 ```
 
@@ -36,7 +38,10 @@ docker run -d --rm --name miniapps-pong --network jogos miniapps-pong
 docker run --rm -p 8099:80 --network jogos miniapps
 ```
 
-Testes do servidor: `cd servers/pong && npm ci && npm test`.
+Blocaria: igual, com `servers/blocaria`, nome `miniapps-blocaria` e
+`-v blocaria:/dados` para guardar os mundos.
+
+Testes dos servidores: `npm ci && npm test` dentro de `servers/<nome>`.
 
 O microfone so funciona em `localhost` ou HTTPS.
 

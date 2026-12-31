@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blocaria</title>
+<meta name="claude:search" content="Mundo sandbox 3D em blocos para construir com amigos no navegador: ilhas com floresta, deserto, neve e cavernas, quebrar e colocar blocos, tochas, dia e noite, tudo salvo e aberto por link. Sem monstros e sem desafio. Menu neobrutalista amarelo com bordas pretas. Também chamado de jogo de blocos, jogo de construção ou voxel multiplayer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe14d;--ink:#111;--card:#fff;--pink:#ff6bcb;--cy:#4dd9ff;--lime:#a3ff5c;--sh:5px 5px 0 #111;--b:3px solid #111}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+main{max-width:620px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,16px)}
+.back{display:inline-block;font-weight:700;color:var(--ink);margin-bottom:10px}
+h1{font:900 clamp(46px,12vw,84px)/1 Archivo,system-ui,sans-serif;margin:0 0 14px;letter-spacing:-.02em}
+h1 span{display:inline-block;background:var(--lime);border:var(--b);box-shadow:var(--sh);padding:0 .12em}
+h2{font:900 24px/1.1 Archivo,system-ui,sans-serif;margin:0 0 12px}
+.lead{font-size:18px;margin:0 0 24px}
+.deck{background:var(--card);border:var(--b);box-shadow:8px 8px 0 #111;padding:clamp(16px,3vw,26px)}
+label{display:block;font-weight:700;margin:0 0 6px}
+input{width:100%;font:600 16px "Space Grotesk",sans-serif;min-height:48px;padding:0 14px;border:var(--b);background:#fff;color:var(--ink)}
+button{font:700 16px "Space Grotesk",sans-serif;min-height:48px;padding:0 18px;border:var(--b);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 #111}
+button:active:not(:disabled){transform:translate(5px,5px);box-shadow:0 0 0 #111}
+button:focus-visible,input:focus-visible{outline:3px solid #111;outline-offset:3px}
+.go{background:var(--lime)}.p1{background:var(--pink)}.p2{background:var(--cy)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#cores{margin:16px 0 22px}
+#cores button{width:44px;min-height:44px;padding:0;box-shadow:none}
+#cores [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #111}
+#novo{width:100%;min-height:56px;font-size:19px}
+#porCodigo{display:flex;gap:12px;margin-top:18px}
+#entrarCod{flex:none}
+#cod{text-transform:uppercase;letter-spacing:.12em}
+.msg{font-weight:700;min-height:1.55em;margin:16px 0 0}
+#recentes{margin-top:22px}
+#lista button{min-height:44px;padding:0 12px;letter-spacing:.08em;box-shadow:3px 3px 0 #111}
+.ocupado #inicio button{pointer-events:none;opacity:.5}
+.nota{font-size:14px;margin:24px 0 0}
+#jogo{display:none;position:fixed;inset:0;overflow:hidden;background:#8fd0ff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jogando #jogo{display:block}.jogando main{display:none}.jogando{overflow:hidden}
+#tela{display:block;width:100%;height:100%;touch-action:none}
+#mira{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;pointer-events:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;mix-blend-mode:difference}
+#topo{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:10px;pointer-events:none}
+#topo>*{pointer-events:auto}
+#abrirMenu{min-height:44px;padding:0 14px;box-shadow:3px 3px 0 #111}
+#aviso,#caiu{position:absolute;left:50%;transform:translateX(-50%);max-width:min(92vw,460px);width:max-content;text-align:center;background:#fff;border:var(--b);padding:6px 14px;font-weight:700;pointer-events:none;overflow-wrap:anywhere;user-select:text}
+#aviso{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+#caiu{top:40%;background:var(--pink)}
+#baixo{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#nomeBloco{background:#111;color:#fff;font-weight:700;font-size:14px;padding:1px 10px}
+#faixa{display:flex;border:var(--b);background:#111;gap:2px;pointer-events:auto;max-width:calc(100vw - 12px)}
+#faixa button{min-height:0;width:clamp(32px,8.8vw,52px);aspect-ratio:1;padding:2px;border:0;box-shadow:none;background:#fff;transform:none!important;touch-action:manipulation}
+#faixa canvas{display:block;width:100%;height:100%}
+#barra{display:flex;gap:2px}
+#barra [aria-pressed=true]{background:var(--bg);outline:3px solid var(--pink);outline-offset:-3px}
+#mais{font-size:20px;line-height:1;background:var(--cy)!important}
+#pular{display:none;position:absolute;right:18px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 96px);width:76px;height:76px;padding:0;background:#ffffffd9;touch-action:none}
+#analogico{position:absolute;width:112px;height:112px;margin:-56px;border:3px solid #111a;background:#fff5;pointer-events:none;display:grid;place-items:center}
+#pino{width:44px;height:44px;background:var(--cy);border:var(--b)}
+@media(pointer:coarse){#pular{display:block}#mira{display:none}}
+dialog{border:var(--b);box-shadow:8px 8px 0 #111;padding:18px;background:#fff;color:var(--ink);width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto}
+dialog::backdrop{background:#0008}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-bottom:16px}
+#grade button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;box-shadow:none;font-size:13px;line-height:1.2}
+#grade button:hover{background:var(--bg);transform:none;box-shadow:none}
+#codigo{font:900 30px Archivo,sans-serif;letter-spacing:.1em;background:var(--bg);border:var(--b);padding:0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="inicio">
+ <a class="back" href="../">← Mini apps</a>
+ <h1><span>Blocaria</span></h1>
+ <p class="lead">Uma ilha inteira de blocos para explorar e construir com os amigos. Sem monstros e sem pressa.</p>
+ <section class="deck">
+  <label for="nome">Seu nome</label>
+  <input id="nome" maxlength="16" autocomplete="nickname" placeholder="Visitante">
+  <div class="row" id="cores" role="group" aria-label="Cor da roupa"></div>
+  <button class="go" id="novo" type="button">Criar um mundo</button>
+  <form id="porCodigo"><input id="cod" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Código" aria-label="Código do mundo"><button class="p2" id="entrarCod">Entrar</button></form>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="recentes" hidden><label>Seus mundos</label><div class="row" id="lista"></div></div>
+ </section>
+ <p class="nota">Este jogo é online: seu nome, sua posição e o que você constrói ficam gravados no servidor. Quem tiver o link do mundo pode entrar e mexer nele.</p>
+</main>
+
+<div id="jogo">
+ <canvas id="tela"></canvas>
+ <div id="mira"></div>
+ <div id="topo"><button id="abrirMenu" type="button" aria-label="Menu">☰ <span id="gente">1</span></button></div>
+ <div id="aviso" role="status" hidden></div>
+ <div id="caiu" hidden>Conexão caiu. Voltando...</div>
+ <div id="analogico" hidden><div id="pino"></div></div>
+ <button id="pular" type="button">Pular</button>
+ <div id="baixo"><span id="nomeBloco"></span><div id="faixa"><div id="barra"></div><button id="mais" type="button" aria-label="Todos os blocos">+</button></div></div>
+</div>
+
+<dialog id="escolha" aria-labelledby="tEscolha"><h2 id="tEscolha">Blocos</h2><div id="grade"></div><button data-fechar type="button">Fechar</button></dialog>
+<dialog id="menu" aria-labelledby="tMenu">
+ <h2 id="tMenu">Este mundo</h2>
+ <p><span id="codigo"></span></p>
+ <p>Mande o link para jogarem juntos. Tudo o que vocês constroem fica salvo.</p>
+ <div class="row"><button class="go" id="convite" type="button">Chamar amigos</button><button data-fechar type="button">Voltar</button><button class="p1" id="sair" type="button">Sair do mundo</button></div>
+</dialog>
+<script src="vendor/colyseus-0.18.11.js"></script>
+<script type="module" src="js/jogo.js"></script>
+</body>
+</html>
