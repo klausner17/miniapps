@@ -39,7 +39,7 @@ footer p{max-width:1040px;margin:0 auto}
  <p class="lead">Brinquedos pequenos que rodam direto no navegador. Escolha um e divirta-se.</p>
  <ul id="list"></ul>
 </main>
-<footer><p>O que você grava ou envia não sai do seu aparelho. Só os jogos online usam um servidor, para juntar os jogadores.</p></footer>
+<footer><p>O que você grava ou envia não sai do seu aparelho. Só os jogos online usam um servidor: para juntar os jogadores e, no Blocaria, guardar os mundos.</p></footer>
 <script>
 {
 const bars=Array.from({length:30},(_,i)=>{const h=10+Math.abs(Math.sin(i*0.9)*Math.cos(i*0.31))*70;return `<rect x="${i*10+2}" y="${45-h/2}" width="6" height="${h}" fill="#111"/>`}).join('');
@@ -51,7 +51,11 @@ const apps=[
   {href:'pong/',name:'Pong online',bg:'#4dd9ff',
    desc:'O clássico das duas raquetes, agora pela internet. Jogue com quem estiver esperando ou chame um amigo por link.',
    tags:['jogo','2 pessoas','online'],
-   art:`<svg viewBox="0 0 300 100" aria-hidden="true"><rect x="30" width="240" height="100" fill="#111"/><path d="M150 4 V100" stroke="#777" stroke-width="4" stroke-dasharray="8 8"/><path d="M44 20h7v36h-7zM249 46h7v36h-7zM196 40h9v9h-9z" fill="#fff"/></svg>`}
+   art:`<svg viewBox="0 0 300 100" aria-hidden="true"><rect x="30" width="240" height="100" fill="#111"/><path d="M150 4 V100" stroke="#777" stroke-width="4" stroke-dasharray="8 8"/><path d="M44 20h7v36h-7zM249 46h7v36h-7zM196 40h9v9h-9z" fill="#fff"/></svg>`},
+  {href:'blocaria/',name:'Blocaria',bg:'#a3ff5c',
+   desc:'Uma ilha 3D de blocos para explorar e construir com os amigos. Sem monstros, e tudo fica salvo.',
+   tags:['construir','com amigos','online'],
+   art:`<svg viewBox="0 0 300 100" aria-hidden="true" stroke="#111" stroke-width="3" stroke-linejoin="round">${[[110,52,'#6fb544','#8a5f3c','#6b472b'],[190,52,'#ead9a0','#dfcc8f','#c4b078'],[150,30,'#ff6bcb','#d94fa9','#b03a87']].map(([x,y,a,b,c])=>`<path fill="${a}" d="M${x} ${y-24}l36 14-36 14-36-14z"/><path fill="${b}" d="M${x-36} ${y-10}l36 14v36l-36-14z"/><path fill="${c}" d="M${x+36} ${y-10}l-36 14v36l36-14z"/>`).join('')}</svg>`}
 ];
 document.getElementById('list').innerHTML=apps.map(a=>`<li><a class="card" href="${a.href}"><div class="art" style="background:${a.bg}">${a.art}</div><div class="body"><b>${a.name}</b><span>${a.desc}</span><div class="tags">${a.tags.map(t=>`<span>${t}</span>`).join('')}</div></div></a></li>`).join('')
  +'<li class="soon">Mais apps em breve</li>';
