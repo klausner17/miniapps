@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pé na Tábua</title>
+<meta name="claude:search" content="Jogo de corrida de carros 3D online para até 6 pessoas, estilo fliperama: três pistas (campo, deserto e noite), derrapagem que vira turbo, sala por link e robôs completando as vagas. Visual neobrutalista com contornos pretos grossos e cores chapadas. Funciona no celular e no teclado. Também chamado de jogo de carro, kart, racing ou drift multiplayer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe14d;--ink:#111;--card:#fff;--pink:#ff6bcb;--cy:#4dd9ff;--lime:#a3ff5c;--sh:5px 5px 0 #111;--b:3px solid #111}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+#sala:not([hidden])~#campoNome{display:none}
+main{max-width:680px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,16px)}
+.back{display:inline-block;font-weight:700;color:var(--ink);margin-bottom:10px}
+h1{font:900 clamp(40px,11vw,80px)/1 Archivo,system-ui,sans-serif;margin:0 0 14px;letter-spacing:-.02em}
+h1 span{display:inline-block;background:var(--pink);border:var(--b);box-shadow:var(--sh);padding:0 .12em}
+h2{font:900 clamp(26px,7vw,38px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 14px}
+.lead{font-size:18px;margin:0 0 24px}
+.deck{background:var(--card);border:var(--b);box-shadow:8px 8px 0 #111;padding:clamp(16px,3vw,26px)}
+button{font:700 16px "Space Grotesk",sans-serif;min-height:48px;padding:0 18px;border:var(--b);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+button:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #111}
+button:active{transform:translate(5px,5px);box-shadow:0 0 0 #111}
+button:focus-visible{outline:3px solid #111;outline-offset:3px}
+.go{background:var(--lime)}.p1{background:var(--pink)}.p2{background:var(--cy)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.rotulo{font-weight:700;margin:0 0 8px}
+#pistas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+#pistas button{padding:0;text-align:left;box-shadow:none;transform:none;display:flex;flex-direction:column}
+#pistas svg{display:block;width:100%;border-bottom:var(--b)}
+#pistas b{padding:6px 10px 0;line-height:1.2}
+#pistas small{padding:0 10px 8px;font-size:13px}
+#pistas [aria-pressed=true]{background:var(--bg);box-shadow:var(--sh)}
+#niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+#niveis button{padding:0 6px;box-shadow:none;transform:none}
+#niveis [aria-pressed=true]{background:var(--bg);box-shadow:3px 3px 0 #111}
+#cores{margin-bottom:24px}
+#cores button{width:44px;min-height:44px;padding:0;box-shadow:none;transform:none}
+#cores [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #111}
+.grande{min-height:56px;flex:1 1 200px}
+label{display:block;font-weight:700;margin:0 0 6px}
+input{width:100%;font:600 16px "Space Grotesk",sans-serif;min-height:48px;padding:0 14px;border:var(--b);background:#fff;color:var(--ink);margin-bottom:20px}
+input:focus-visible{outline:3px solid #111;outline-offset:3px}
+button:disabled{cursor:default;box-shadow:none;transform:none}
+#rapida:disabled,#criar:disabled,#entrarSala:disabled,#cores button:disabled{opacity:.3}
+#pistas button:disabled:not([aria-pressed=true]),#niveis button:disabled:not([aria-pressed=true]){opacity:.45}
+.msg{font-weight:700;margin:14px 0 0}.msg:empty{display:none}#espera{margin:14px 0}
+#acoes{margin-bottom:20px}#largar{flex:1 1 130px}
+#gente{list-style:none;margin:0 0 8px;padding:0}
+#gente li{display:flex;align-items:center;gap:10px;border-bottom:2px solid #111;padding:6px 0}
+#gente i{width:22px;height:22px;border:var(--b);flex:none}#gente span{flex:1;overflow-wrap:anywhere}#gente b{font-variant-numeric:tabular-nums}
+#vagas{margin:0 0 16px}
+.nota{font-size:14px;margin:24px 0 0}
+#jogo{display:none;position:fixed;inset:0;overflow:hidden;background:#111;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.jogando #jogo{display:block}.jogando main{display:none}.jogando{overflow:hidden}
+#tela{display:block;width:100%;height:100%}
+.hud{position:absolute;pointer-events:none}
+.chip{display:inline-block;background:#fff;border:var(--b);padding:0 10px;font-weight:700;font-variant-numeric:tabular-nums}
+#esq{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#pos{font:900 34px/1.2 Archivo,sans-serif;background:var(--bg)}
+#dir{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#parar{pointer-events:auto;min-height:44px;min-width:44px;padding:0 12px;box-shadow:3px 3px 0 #111}
+#mini{width:clamp(92px,15vw,140px);aspect-ratio:1}
+#aviso{left:50%;top:19%;transform:translate(-50%,-50%) rotate(-2deg);font:900 clamp(26px,6.5vw,50px)/1.1 Archivo,sans-serif;background:var(--bg);border:5px solid #111;box-shadow:8px 8px 0 #111;padding:.05em .3em;white-space:nowrap}
+#veloc{left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));text-align:center;width:124px}
+#veloc div:first-child{background:#fff;border:var(--b);font-weight:700;line-height:1.2;padding:2px 0 4px}
+#vel{font:900 36px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+#trilho{height:14px;border:var(--b);border-top:0;background:#555;overflow:hidden}
+#carga{height:100%;transform-origin:left;transform:scaleX(0)}
+#toque{display:none}
+#toque button{position:absolute;pointer-events:auto;padding:0;background:#ffffffe0;box-shadow:none;transform:none;touch-action:none;font-size:15px;line-height:1.1}
+#toque button.ativo{background:var(--bg)}
+#toque svg{width:38px;height:38px;display:block;margin:auto}
+#b-esq,#b-dir{width:78px;height:92px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px)}
+#b-esq{left:max(12px,env(safe-area-inset-left))}#b-dir{left:calc(max(12px,env(safe-area-inset-left)) + 88px)}
+#b-drift{width:104px;height:92px;right:max(12px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);background:#ff6bcbe8!important}
+#b-drift.ativo{background:var(--bg)!important}
+#b-freio{width:104px;height:54px;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+@media(pointer:coarse){#toque{display:block}}
+@media(pointer:coarse) and (orientation:landscape){#b-esq,#b-dir{bottom:max(22px,env(safe-area-inset-bottom))}}
+.painel{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0006;overflow:auto;touch-action:auto}
+.painel .deck{width:min(440px,100%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <a class="back" href="../">← Mini apps</a>
+ <h1>Pé na <span>Tábua</span></h1>
+ <p class="lead">Corrida online para até 6 pessoas. Segure a derrapagem na curva e solte para ganhar turbo.</p>
+ <section class="deck">
+  <div id="sala" hidden>
+   <h2 id="tSala"></h2>
+   <ol id="gente"></ol>
+   <p id="vagas"></p>
+   <div class="row" id="acoes"><button class="go" id="largar" type="button">Largar</button><button class="p2" id="convite" type="button">Chamar amigos</button><button id="sairSala" type="button">Sair</button></div>
+   <p class="msg" id="espera" role="status"></p>
+   <p class="rotulo">Pista</p>
+   <div id="pistas" role="group" aria-label="Pista"></div>
+   <p class="rotulo">Robôs</p>
+   <div id="niveis" role="group" aria-label="Dificuldade dos robôs"></div>
+  </div>
+  <div id="campoNome"><label for="nome">Seu nome</label><input id="nome" maxlength="12" autocomplete="nickname" placeholder="Piloto"></div>
+  <p class="rotulo">Cor do carro</p>
+  <div class="row" id="cores" role="group" aria-label="Cor do carro"></div>
+  <div id="fora">
+   <div class="row" id="normal"><button class="go grande" id="rapida" type="button">Jogar agora</button><button class="p1 grande" id="criar" type="button">Criar sala com amigos</button></div>
+   <div class="row" id="convidado" hidden><button class="go grande" id="entrarSala" type="button">Entrar na sala</button><button id="outra" type="button">Outra sala</button></div>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+ </section>
+ <p class="nota">Teclado: setas ou WASD para dirigir, espaço para derrapar, R para voltar à pista. No celular o carro acelera sozinho. Este jogo é online: seu nome e os movimentos do carro passam pelo servidor, e nada fica gravado lá.</p>
+</main>
+
+<div id="jogo">
+ <canvas id="tela" aria-label="Corrida"></canvas>
+ <div class="hud" id="esq"><span class="chip" id="pos"></span><span class="chip" id="volta"></span><span class="chip" id="tempo"></span></div>
+ <div class="hud" id="dir"><button id="parar" type="button" aria-label="Menu">☰</button><canvas id="mini" width="240" height="240" aria-hidden="true"></canvas></div>
+ <div class="hud" id="aviso" role="status" hidden></div>
+ <div class="hud" id="veloc"><div><span id="vel">0</span> km/h</div><div id="trilho"><div id="carga"></div></div></div>
+ <div id="toque">
+  <button id="b-esq" type="button" aria-label="Esquerda"><svg viewBox="0 0 40 40"><path d="M28 5 8 20l20 15z" fill="#111"/></svg></button>
+  <button id="b-dir" type="button" aria-label="Direita"><svg viewBox="0 0 40 40"><path d="M12 5l20 15-20 15z" fill="#111"/></svg></button>
+  <button id="b-drift" type="button">Derrapar</button>
+  <button id="b-freio" type="button">Freio</button>
+ </div>
+ <div class="painel" id="pausa" hidden><div class="deck" role="dialog" aria-labelledby="tPausa"><h2 id="tPausa">Menu</h2><p>A corrida continua enquanto isso.</p><div class="row"><button class="go" id="continuar" type="button">Voltar</button><button id="som" type="button"></button><button class="p1" id="sairCorrida" type="button">Sair da sala</button></div></div></div>
+</div>
+<script src="vendor/colyseus-0.18.11.js"></script>
+<script type="module" src="js/jogo.js"></script>
+</body>
+</html>

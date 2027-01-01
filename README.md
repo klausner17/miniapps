@@ -8,10 +8,12 @@ de servidor (jogo online) tem tambem uma pasta em `servers/`.
 apps/
 ├── index.html          # lista dos apps
 ├── blocaria/           # jogo: mundo 3D de blocos para construir com amigos
+├── pe-na-tabua/        # jogo: corrida de carros 3D online, ate 6 pessoas
 ├── audio-reverso/      # jogo: imitar uma frase ouvida ao contrario
 └── pong/               # jogo: Pong online para duas pessoas
 servers/
 ├── blocaria/           # servidor do blocaria (Colyseus + SQLite)
+├── pe-na-tabua/        # servidor do pe-na-tabua (Colyseus)
 └── pong/               # servidor Colyseus do pong (Node)
 ```
 
