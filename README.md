@@ -8,6 +8,7 @@ de servidor (jogo online) tem tambem uma pasta em `servers/`.
 apps/
 ├── index.html          # lista dos apps
 ├── blocaria/           # jogo: mundo 3D de blocos para construir com amigos
+├── cego-mudo-tradutor/ # jogo: labirinto em equipe, 3 pessoas e 1 celular
 ├── pe-na-tabua/        # jogo: corrida de carros 3D online, ate 6 pessoas
 ├── audio-reverso/      # jogo: imitar uma frase ouvida ao contrario
 └── pong/               # jogo: Pong online para duas pessoas
