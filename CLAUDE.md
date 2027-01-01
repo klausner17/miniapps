@@ -8,7 +8,7 @@ framework), servidos juntos por nginx em `klausner.site/app/miniapps/`.
 - `apps/index.html`: home com a lista de apps (array `apps` no script).
 - `apps/<nome>/index.html`: um app. Links relativos (roda em `/app/miniapps/<nome>/`).
 - `servers/<nome>/`: servidor de um app online (Colyseus), com Dockerfile proprio.
-  `pong` nao tem banco; `blocaria` guarda os mundos em SQLite (`/dados`). O nginx
+  `pong` e `pe-na-tabua` nao tem banco; `blocaria` guarda os mundos em SQLite (`/dados`). O nginx
   repassa `/app/miniapps/<nome>/ws/` para o container `miniapps-<nome>:2567`.
 - `Dockerfile` + `nginx.conf`: imagem servida na VPS. `Permissions-Policy` libera so o microfone.
 - Como roda na VPS (compose, rede, Caddy): repo `vps-infra`, pasta `miniapps/`.
@@ -45,6 +45,11 @@ vozes para testar apps de audio.
 Pong: `cd servers/pong && npm ci && npm test`. As medidas da quadra se repetem em
 `servers/pong/src/jogo.js` e `apps/pong/index.html`: mude nos dois. O SDK em
 `apps/pong/vendor/` e copia de `@colyseus/sdk`: atualize junto com o servidor.
+
+Pe na Tabua (`cd servers/pe-na-tabua && npm ci && npm test`): `corrida.js` (pistas,
+fisica, robos) e IGUAL em `apps/pe-na-tabua/js/` e `servers/pe-na-tabua/src/`. Cada
+aparelho simula o proprio carro; o servidor confere a velocidade, conta as voltas e
+dirige os robos.
 
 Blocaria (`cd servers/blocaria && npm ci && npm test`):
 
